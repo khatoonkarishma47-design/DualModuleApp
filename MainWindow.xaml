@@ -1,0 +1,76 @@
+<Window x:Class="DualModuleApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:DualModuleApp.ViewModels"
+        xmlns:v="clr-namespace:DualModuleApp.Views"
+        Title="Dual Module App" Height="750" Width="1100"
+        WindowStartupLocation="CenterScreen" Background="#F0F2F5">
+
+    <Window.Resources>
+        <!-- DataTemplates for ViewModel → View mapping -->
+        <DataTemplate DataType="{x:Type vm:CompressionViewModel}">
+            <v:CompressionView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WeatherViewModel}">
+            <v:WeatherView/>
+        </DataTemplate>
+
+        <!-- Sidebar Button Style -->
+        <Style x:Key="NavButton" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#B0BEC5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="18,12"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="GroupName" Value="Nav"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" Margin="4,2">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2C3E50"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#34495E"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="#1A252F">
+            <StackPanel Margin="0,30">
+                <TextBlock Text="⚡ Dual Module" Foreground="White" FontSize="22" FontWeight="Bold" Margin="20,0,0,0"/>
+                <TextBlock Text="Desktop App" Foreground="#7F8C8D" FontSize="13" Margin="20,2,0,25"/>
+
+                <RadioButton Style="{StaticResource NavButton}" IsChecked="True"
+                             Command="{Binding SwitchToCompressionCommand}" Content="📦 Compression"/>
+                <RadioButton Style="{StaticResource NavButton}"
+                             Command="{Binding SwitchToWeatherCommand}" Content="🌤️ Weather"/>
+
+                <Rectangle Height="1" Fill="#2C3E50" Margin="15,25"/>
+
+                <TextBlock Text="Active Module" Foreground="#7F8C8D" FontSize="11" Margin="20,5,0,0"/>
+                <TextBlock Text="{Binding SelectedModule}" Foreground="#4A6CF7" FontSize="16" FontWeight="SemiBold" Margin="20,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Content Area - uses DataTemplate to auto-select view -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentView}" Margin="5"/>
+    </Grid>
+</Window>
